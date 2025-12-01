@@ -1,0 +1,197 @@
+<div class="page-container">
+  <mat-card class="appointments-list">
+    <h2>Appointments</h2>
+    <button mat-raised-button color="primary" routerLink="/appointments/new" style="margin-bottom: 1rem;">
+      Add New Appointment
+    </button>
+    <mat-tab-group [(selectedIndex)]="selectedTabIndex">
+      <mat-tab label="Upcoming Appointments">
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="upcomingStatusFilter" (selectionChange)="onUpcomingFilterChange()">
+              <mat-option value="all">All Statuses</mat-option>
+              <mat-option value="Scheduled">Scheduled</mat-option>
+              <mat-option value="Completed">Completed</mat-option>
+              <mat-option value="Cancelled by BSD">Cancelled by BSD</mat-option>
+              <mat-option value="Cancelled by Interpreter">Cancelled by Interpreter</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Time/Period</mat-label>
+            <mat-select [(ngModel)]="upcomingFilter" (selectionChange)="onUpcomingFilterChange()">
+              <mat-option value="thisWeek">This Week</mat-option>
+              <mat-option value="nextWeek">Next Week</mat-option>
+              <mat-option value="nextFourWeeks">Next Four Weeks</mat-option>
+              <mat-option value="all">All</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-icon-button color="primary" (click)="exportUpcomingToExcel()" matTooltip="Export to Excel">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Location</th>
+              <th>Job Type</th>
+              <th>Contact</th>
+              <th>Language</th>
+              <th>Referral Type</th>
+              <th>Requested Hours</th>
+              <th><mat-icon matTooltip="Documents">description</mat-icon></th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let appointment of upcomingAppointments">
+              <td>{{ appointment.date | date:'MMM d, yyyy' }}</td>
+              <td>{{ appointment.date | date:'EEEE' }}</td>
+              <td>{{ appointment.startTime }}</td>
+              <td>{{ appointment.endTime }}</td>
+              <td>{{ appointment.locationId }}</td>
+              <td>{{ appointment.jobType || '-' }}</td>
+              <td>{{ appointment.contactId }}</td>
+              <td>{{ appointment.language }}</td>
+              <td>{{ appointment.referralType }}</td>
+              <td>{{ appointment.requestedHours }}</td>
+              <td>
+                <span class="badge" *ngIf="appointment.attachedFiles">{{ appointment.attachedFiles.length }}</span>
+              </td>
+              <td [ngClass]="{
+                'status-scheduled': appointment.status === 'Scheduled',
+                'status-completed': appointment.status === 'Completed',
+                'status-cancelled': appointment.status === 'Cancelled by BSD' || appointment.status === 'Cancelled by Interpreter'
+              }">
+                {{ appointment.status === 'Completed' ? 'Completed' :
+                   appointment.status === 'Scheduled' ? 'Scheduled' :
+                   appointment.status === 'Cancelled by BSD' ? 'Cancelled by BSD' :
+                   appointment.status === 'Cancelled by Interpreter' ? 'Cancelled by Interpreter' : appointment.status }}
+              </td>
+              <td>
+                <button mat-icon-button [routerLink]="['/appointments/edit', appointment.id]" matTooltip="Edit Appointment">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button (click)="cancelAppointment(appointment)" matTooltip="Cancel Appointment">
+                  <mat-icon class="icon-cancel">cancel</mat-icon>
+                </button>
+                <button mat-icon-button (click)="completeAppointment(appointment)" matTooltip="Confirm Appointment">
+                  <mat-icon class="icon-confirm">check_circle</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="upcomingAppointments.length === 0">No upcoming appointments found.</p>
+      </mat-tab>
+      <mat-tab label="Past Appointments">
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="pastStatusFilter" (selectionChange)="onPastFilterChange()">
+              <mat-option value="all">All Statuses</mat-option>
+              <mat-option value="Scheduled">Scheduled</mat-option>
+              <mat-option value="Completed">Completed</mat-option>
+              <mat-option value="Cancelled by BSD">Cancelled by BSD</mat-option>
+              <mat-option value="Cancelled by Interpreter">Cancelled by Interpreter</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Time Period</mat-label>
+            <mat-select [(ngModel)]="pastTimeFilter" (selectionChange)="onPastFilterChange()">
+              <mat-option value="thisMonth">This month</mat-option>
+              <mat-option value="lastMonth">Last month</mat-option>
+              <mat-option value="all">All</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-icon-button color="primary" (click)="exportPastToExcel()" matTooltip="Export to Excel">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Location</th>
+              <th>Job Type</th>
+              <th>Contact</th>
+              <th>Language</th>
+              <th>Referral Type</th>
+              <th>Requested Hours</th>
+              <th><mat-icon matTooltip="Documents">description</mat-icon></th>
+              <th>Actual Hours</th>
+              <th>Payment Status</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let appointment of pastAppointments">
+              <td>{{ appointment.date | date:'MMM d, yyyy' }}</td>
+              <td>{{ appointment.date | date:'EEEE' }}</td>
+              <td>{{ appointment.startTime }}</td>
+              <td>{{ appointment.endTime }}</td>
+              <td>{{ appointment.locationId }}</td>
+              <td>{{ appointment.jobType || '-' }}</td>
+              <td>{{ appointment.contactId }}</td>
+              <td>{{ appointment.language }}</td>
+              <td>{{ appointment.referralType }}</td>
+              <td>{{ appointment.requestedHours }}</td>
+              <td>
+                <span class="badge" *ngIf="appointment.attachedFiles">{{ appointment.attachedFiles.length }}</span>
+              </td>
+              <td>{{ appointment.actualHoursWorked || '-' }}</td>
+              <td>{{ appointment.paymentStatus || '-' }}</td>
+              <td [ngClass]="{
+                'status-scheduled': appointment.status === 'Scheduled',
+                'status-completed': appointment.status === 'Completed',
+                'status-cancelled': appointment.status === 'Cancelled by BSD' || appointment.status === 'Cancelled by Interpreter'
+              }">
+                {{ appointment.status === 'Completed' ? 'Completed' :
+                   appointment.status === 'Scheduled' ? 'Scheduled' :
+                   appointment.status === 'Cancelled by BSD' ? 'Cancelled by BSD' :
+                   appointment.status === 'Cancelled by Interpreter' ? 'Cancelled by Interpreter' : appointment.status }}
+              </td>
+              <td>
+                <button mat-icon-button [routerLink]="['/appointments/edit', appointment.id]" matTooltip="Edit Appointment">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="pastAppointments.length === 0">No past appointments found.</p>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card>
+</div>
+<style>
+.appointments-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  background: #f5f5f5;
+  border-radius: 6px;
+  padding: 0;
+  margin: 0;
+}
+.appointments-table {
+  width: 100%;
+  table-layout: auto;
+  background: transparent;
+}
+.appointments-table th, .appointments-table td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  background: transparent;
+}
+</style>

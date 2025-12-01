@@ -1,1 +1,106 @@
+@import 'handsontable/dist/handsontable.full.min.css';
 /* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Ensure Handsontable cells are clickable */
+.handsontable,
+.handsontable *,
+.wtHolder,
+.wtHolder *,
+.wtSpreader,
+.wtSpreader *,
+.htCore,
+.htCore *,
+.handsontable table,
+.handsontable tbody,
+.handsontable tr,
+.handsontable td,
+.handsontable th {
+  pointer-events: auto !important;
+}
+
+.page-container {
+  padding: 40px 80px 40px 40px;
+  max-width: 1200px;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.form-row mat-form-field {
+  flex: 1;
+}
+
+.actions-bar {
+  margin-bottom: 16px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.app-toolbar {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background-color: #d3d3d3;
+}
+
+.app-title {
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.active-link {
+  background-color: rgba(255,255,255,0.1);
+}
+
+/* Status colors */
+.status-scheduled { color: #1976d2; }
+.status-completed { color: #388e3c; }
+.status-cancelled { color: #d32f2f; }
+
+/* Snackbar styles */
+.error-snackbar {
+  --mdc-snackbar-container-color: #f44336;
+  --mdc-snackbar-supporting-text-color: white;
+  --mat-snack-bar-button-color: white;
+}
+
+.success-snackbar {
+  --mdc-snackbar-container-color: #4caf50;
+  --mdc-snackbar-supporting-text-color: white;
+  --mat-snack-bar-button-color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-row {
+    flex-direction: column;
+  }
+  .page-container {
+    padding: 16px;
+  }
+}
+
+.mat-card {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.mat-column-date {
+  min-width: 140px;
+  max-width: 180px;
+  width: 180px;
+  white-space: nowrap;
+}

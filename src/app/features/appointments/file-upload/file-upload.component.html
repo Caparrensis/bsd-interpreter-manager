@@ -1,0 +1,9 @@
+<div class="file-upload">
+  <label for="fileInput">
+    <button type="button">Attach Signed Form</button>
+    <input id="fileInput" type="file" (change)="onFileSelected($event)" accept="image/jpeg,image/png,application/pdf" style="display:none" />
+  </label>
+  <div *ngIf="uploadProgress$ | async as progress">
+    <span>Uploading: {{ progress | number:'1.0-0' }}%</span>
+  </div>
+</div>

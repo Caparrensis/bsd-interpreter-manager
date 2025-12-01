@@ -1,0 +1,24 @@
+<div class="page-container">
+  <div class="bulk-upload-container">
+    <h2>Bulk Upload Appointments</h2>
+    <p class="instructions">
+      Enter appointment data below or paste from Excel. Fields marked with * are required.
+      Dates should be in M/DD/YYYY format (e.g., 1/15/2025 or 12/05/2025). 
+      Times can be in 12h (10:00 AM) or 24h (14:30) format.
+      Locations and Contacts must match existing records.
+    </p>
+
+    <div #hotContainer id="hot-container"></div>
+
+    <div class="action-buttons">
+      <button type="button" mat-button (click)="cancel()">
+        <mat-icon>arrow_back</mat-icon>
+        Cancel
+      </button>
+      <button type="button" mat-raised-button color="primary" (click)="validateAndSave()">
+        <mat-icon>check</mat-icon>
+        Validate & Save All
+      </button>
+    </div>
+  </div>
+</div>

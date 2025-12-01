@@ -1,0 +1,42 @@
+<div *ngIf="isLoading" class="loading">Loading contact...</div>
+
+<form *ngIf="!isLoading" class="contact-form" (ngSubmit)="save()">
+  <mat-error *ngIf="error" class="top-error">
+    <ng-container *ngIf="error === 'First name, last name, and email are required.'">First name, last name, and email are required.</ng-container>
+    <ng-container *ngIf="error === 'Email format is invalid.'">Email format is invalid.</ng-container>
+    <ng-container *ngIf="error === 'Mobile phone format is invalid.'">Mobile phone format is invalid.</ng-container>
+    <ng-container *ngIf="error === 'A contact with this name and email already exists.'">A contact with this name and email already exists.</ng-container>
+  </mat-error>
+  <mat-form-field appearance="outline">
+    <mat-label>First Name</mat-label>
+    <input matInput [(ngModel)]="model.firstName" name="firstName" required />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Last Name</mat-label>
+    <input matInput [(ngModel)]="model.lastName" name="lastName" required />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Email</mat-label>
+    <input matInput type="email" [(ngModel)]="model.email" name="email" required email #emailField="ngModel" />
+    <mat-error *ngIf="emailField.invalid && emailField.touched">
+      <ng-container *ngIf="emailField.errors?.['required']">Email is required.</ng-container>
+      <ng-container *ngIf="emailField.errors?.['email']">Email format is invalid.</ng-container>
+    </mat-error>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Phone</mat-label>
+    <input matInput [(ngModel)]="model.phone" name="phone" (input)="formatPhone($event)" placeholder="(###) - ### - ####" maxlength="18" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Title/Role</mat-label>
+    <input matInput [(ngModel)]="model.title" name="title" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Comments</mat-label>
+    <input matInput [(ngModel)]="model.comments" name="comments" />
+  </mat-form-field>
+  <div class="form-actions">
+    <button mat-button type="button" (click)="cancel()" color="primary">Cancel</button>
+    <button mat-raised-button type="submit" color="primary">Save</button>
+  </div>
+</form>

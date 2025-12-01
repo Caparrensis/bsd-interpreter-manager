@@ -1,0 +1,41 @@
+<div class="appointment-detail">
+  <h2>Appointment Details</h2>
+  <div *ngIf="appointment">
+    <p><strong>Date:</strong> {{ appointment.date | date }}</p>
+    <p><strong>Start Time:</strong> {{ appointment.startTime }}</p>
+    <p><strong>End Time:</strong> {{ appointment.endTime }}</p>
+    <p><strong>Requested Hours:</strong> {{ appointment.requestedHours }}</p>
+    <p><strong>Location:</strong> {{ appointment.locationId }}</p>
+    <p><strong>Contact:</strong> {{ appointment.contactId }}</p>
+    <p><strong>Language:</strong> {{ appointment.language }}</p>
+    <p><strong>Referral Type:</strong> {{ appointment.referralType }}</p>
+    <p><strong>Comments:</strong> {{ appointment.comments }}</p>
+    <p><strong>Status:</strong> {{ appointment.status }}</p>
+    <ng-container *ngIf="appointment.status === 'Completed'">
+      <p><strong>Actual Hours Worked:</strong> {{ appointment.actualHoursWorked }}</p>
+      <p><strong>Completion Date/Time:</strong> {{ appointment.completionDateTime | date:'short' }}</p>
+      <p><strong>Hourly Rate:</strong> {{ appointment.hourlyRate }}</p>
+    </ng-container>
+    <ng-container *ngIf="appointment.status === 'Cancelled'">
+      <p><strong>Cancelled By:</strong> {{ appointment.cancelledBy }}</p>
+      <p><strong>Cancellation Timestamp:</strong> {{ appointment.cancellationTimestamp | date:'short' }}</p>
+      <p><strong>Hours Notice:</strong> {{ appointment.hoursNotice }}</p>
+      <p><strong>Is Billable:</strong> {{ appointment.isBillable ? 'Yes' : 'No' }}</p>
+      <p><strong>Cancellation Reason:</strong> {{ appointment.cancellationReason }}</p>
+    </ng-container>
+    <p><strong>Payment Status:</strong> {{ appointment.paymentStatus }}</p>
+    <p><strong>Payment Date:</strong> {{ appointment.paymentDate | date:'short' }}</p>
+    <p><strong>Dispute Notes:</strong> {{ appointment.disputeNotes }}</p>
+    <div>
+      <app-file-upload (fileAttached)="onFileAttached($event)"></app-file-upload>
+      <div *ngIf="appointment.attachedFiles.length">
+        <h3>Attached Files</h3>
+        <ul>
+          <li *ngFor="let file of appointment.attachedFiles">
+            <a [href]="file" target="_blank">View File</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

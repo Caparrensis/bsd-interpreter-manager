@@ -1,0 +1,89 @@
+<div class="page-container">
+  <div class="job-types-container">
+    <h2>Manage Job Types</h2>
+    <p class="instructions">
+      Job types are used to categorize appointments (e.g., Test Evaluation, Parent Conference, IEP Meeting).
+      Deactivated job types won't appear for new appointments but are preserved in past records.
+    </p>
+
+    <!-- Add New Job Type -->
+    <div class="add-section">
+      <mat-form-field appearance="outline" class="add-input">
+        <mat-label>New Job Type</mat-label>
+        <input matInput [(ngModel)]="newJobTypeName" 
+               (keyup.enter)="addJobType()"
+               placeholder="e.g., Test Evaluation">
+      </mat-form-field>
+      <button mat-raised-button color="primary" (click)="addJobType()">
+        <mat-icon>add</mat-icon>
+        Add
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading">
+      Loading job types...
+    </div>
+
+    <!-- Job Types List -->
+    <table class="job-types-table" *ngIf="!isLoading">
+      <thead>
+        <tr>
+          <th>Job Type</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let jobType of jobTypes" [class.inactive]="!jobType.isActive">
+          <td>
+            <span *ngIf="editingId !== jobType.id">{{ jobType.name }}</span>
+            <mat-form-field *ngIf="editingId === jobType.id" appearance="outline" class="edit-input">
+              <input matInput [(ngModel)]="editingName" (keyup.enter)="saveEdit(jobType)">
+            </mat-form-field>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="jobType.isActive" [class.inactive]="!jobType.isActive">
+              {{ jobType.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <ng-container *ngIf="editingId !== jobType.id">
+              <button mat-icon-button (click)="startEdit(jobType)" matTooltip="Edit">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button *ngIf="jobType.isActive" 
+                      (click)="confirmDeactivate(jobType)" 
+                      matTooltip="Deactivate"
+                      color="warn">
+                <mat-icon>visibility_off</mat-icon>
+              </button>
+              <button mat-icon-button *ngIf="!jobType.isActive" 
+                      (click)="reactivate(jobType)" 
+                      matTooltip="Reactivate"
+                      color="primary">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button (click)="confirmDelete(jobType)" 
+                      matTooltip="Delete permanently"
+                      color="warn">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </ng-container>
+            <ng-container *ngIf="editingId === jobType.id">
+              <button mat-icon-button (click)="saveEdit(jobType)" matTooltip="Save" color="primary">
+                <mat-icon>check</mat-icon>
+              </button>
+              <button mat-icon-button (click)="cancelEdit()" matTooltip="Cancel">
+                <mat-icon>close</mat-icon>
+              </button>
+            </ng-container>
+          </td>
+        </tr>
+        <tr *ngIf="jobTypes.length === 0">
+          <td colspan="3" class="no-data">No job types defined yet. Add one above.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

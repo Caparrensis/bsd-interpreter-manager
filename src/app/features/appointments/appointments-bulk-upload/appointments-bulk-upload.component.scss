@@ -1,0 +1,33 @@
+
+.page-container {
+  padding: 24px;
+  width: 100%;
+}
+
+.bulk-upload-container {
+  background: white;
+  width: 100%;
+}
+
+h2 {
+  margin-bottom: 8px;
+  font-weight: normal;
+}
+
+.instructions {
+  color: #666;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+:host {
+  display: block;
+  width: 100%;
+}

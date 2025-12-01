@@ -1,0 +1,42 @@
+<div *ngIf="isLoading" class="loading">Loading location...</div>
+<form *ngIf="!isLoading" class="location-form" (ngSubmit)="save()">
+  <mat-form-field appearance="outline">
+    <mat-label>Name</mat-label>
+    <input matInput [(ngModel)]="model.name" name="name" required />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Type</mat-label>
+    <mat-select [(ngModel)]="model.type" name="type" required>
+      <mat-option value="High School">High School</mat-option>
+      <mat-option value="Middle School">Middle School</mat-option>
+      <mat-option value="Elementary School">Elementary School</mat-option>
+      <mat-option value="School District Facilities">School District Facilities</mat-option>
+      <mat-option value="Virtual">Virtual</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" *ngIf="model.type !== 'Virtual'">
+    <mat-label>Address</mat-label>
+    <input matInput [(ngModel)]="model.address" name="address" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" *ngIf="model.type !== 'Virtual'">
+    <mat-label>Google Maps Link</mat-label>
+    <input matInput [(ngModel)]="model.googleMapsUrl" name="googleMapsUrl" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Notes</mat-label>
+    <input matInput [(ngModel)]="model.notes" name="notes" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Phone</mat-label>
+    <input matInput 
+           [(ngModel)]="model.phone" 
+           name="phone" 
+           (input)="formatPhone($event)"
+           placeholder="(###) - ### - ####"
+           maxlength="18">
+  </mat-form-field>
+  <div class="form-actions">
+    <button mat-button type="button" (click)="cancel()" color="primary">Cancel</button>
+    <button mat-raised-button type="submit" color="primary">Save</button>
+  </div>
+</form>

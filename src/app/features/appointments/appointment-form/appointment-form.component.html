@@ -1,0 +1,264 @@
+<div *ngIf="isLoading" class="loading">Loading appointment...</div>
+<div *ngIf="!isLoading" class="page-container">
+  <div class="appointment-form-card">
+    <h2>{{ model.id ? 'Edit' : 'New' }} Appointment</h2>
+    <mat-form-field appearance="outline" class="status-field">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="model.status" name="status" (selectionChange)="onStatusChange()">
+        <mat-option value="Scheduled">Scheduled</mat-option>
+        <mat-option value="Completed">Completed</mat-option>
+        <mat-option value="Cancelled by BSD">Cancelled by BSD</mat-option>
+        <mat-option value="Cancelled by Interpreter">Cancelled by Interpreter</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <!-- Completion Section - Shows when status is Completed -->
+    <div class="completion-section" *ngIf="model.status === 'Completed'">
+      <h3>Completion Details</h3>
+      <div class="time-comparison">
+        <!-- Scheduled Times (Read-only for reference) -->
+        <div class="scheduled-times">
+          <h4>Scheduled</h4>
+          <div class="time-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Start Time</mat-label>
+              <input matInput [value]="model.startTime" readonly>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>End Time</mat-label>
+              <input matInput [value]="model.endTime" readonly>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Requested Hours</mat-label>
+              <input matInput [value]="model.requestedHours" readonly>
+            </mat-form-field>
+          </div>
+        </div>
+        <!-- Actual Times (Editable) -->
+        <div class="actual-times">
+          <h4>Actual (Billable)</h4>
+          <div class="time-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Actual Start Time</mat-label>
+              <input matInput type="time" [(ngModel)]="model.actualStartTime" name="actualStartTime"
+                     (ngModelChange)="calculateActualHours()">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Actual End Time</mat-label>
+              <input matInput type="time" [(ngModel)]="model.actualEndTime" name="actualEndTime"
+                     (ngModelChange)="calculateActualHours()">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Billable Hours</mat-label>
+              <input matInput [value]="model.actualHoursWorked" readonly>
+              <mat-hint>Auto-calculated (rounded up)</mat-hint>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+    <mat-tab-group>
+      <mat-tab label="Scheduled Details">
+        <div class="tab-content double-padding">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="field-large" floatLabel="always">
+                <mat-label>Date</mat-label>
+                <input matInput [matDatepicker]="picker1" [(ngModel)]="model.date" name="date" required #dateField="ngModel">
+                <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+                <mat-datepicker #picker1></mat-datepicker>
+                <mat-error *ngIf="dateField.invalid && dateField.touched">Date is required</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field-large">
+              <mat-label>Start Time</mat-label>
+              <input matInput type="time" [(ngModel)]="model.startTime" name="startTime" required #startTimeField="ngModel" (ngModelChange)="calculateRequestedHours()">
+              <mat-error *ngIf="startTimeField.invalid && startTimeField.touched">Start time is required</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field-large">
+              <mat-label>End Time</mat-label>
+              <input matInput type="time" [(ngModel)]="model.endTime" name="endTime" required #endTimeField="ngModel" (ngModelChange)="calculateRequestedHours()">
+              <mat-error *ngIf="endTimeField.invalid && endTimeField.touched">End time is required</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="field-large">
+              <mat-label>Requested Hours</mat-label>
+              <input matInput type="number" [(ngModel)]="model.requestedHours" name="requestedHours" readonly>
+            </mat-form-field>
+          </div>
+
+          <!-- Row 2: Work-related fields -->
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Language</mat-label>
+              <mat-select [(ngModel)]="model.language" name="language" required>
+                <mat-option value="Spanish">Spanish</mat-option>
+                <mat-option value="French">French</mat-option>
+                <mat-option value="Mandarin">Mandarin</mat-option>
+                <mat-option value="Vietnamese">Vietnamese</mat-option>
+                <mat-option value="Korean">Korean</mat-option>
+                <mat-option value="Russian">Russian</mat-option>
+                <mat-option value="Arabic">Arabic</mat-option>
+                <mat-option value="Other">Other</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Job Type</mat-label>
+              <mat-select [(ngModel)]="model.jobType" name="jobType">
+                <mat-option value="">-- Select --</mat-option>
+                <mat-option *ngFor="let jobType of jobTypes" [value]="jobType.name">
+                  {{ jobType.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Referral Type</mat-label>
+              <mat-select [(ngModel)]="model.referralType" name="referralType">
+                <mat-option value="">-- Select --</mat-option>
+                <mat-option value="From Pool">From Pool</mat-option>
+                <mat-option value="Individual">Individual</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Row 3: Location, Contact, Comments -->
+          <div class="form-row row-details">
+            <!-- Location Section -->
+            <div class="location-section">
+              <mat-form-field appearance="outline">
+                <mat-label>Location</mat-label>
+                <mat-select [(ngModel)]="model.locationId" name="locationId" required (selectionChange)="onLocationChange()">
+                  <mat-option *ngFor="let location of locations" [value]="location.name">
+                    {{ location.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <!-- Location Details (read-only) -->
+              <div class="location-details" *ngIf="selectedLocation">
+                <div class="detail-info" *ngIf="selectedLocation.address">
+                  <mat-icon class="detail-icon">place</mat-icon>
+                  <span class="detail-text">{{ selectedLocation.address }}</span>
+                </div>
+                <div class="detail-info" *ngIf="selectedLocation.googleMapsUrl">
+                  <mat-icon class="detail-icon">map</mat-icon>
+                  <a [href]="selectedLocation.googleMapsUrl" target="_blank" class="detail-link">
+                    Open in Google Maps
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact Section -->
+            <div class="contact-section">
+              <mat-form-field appearance="outline">
+                <mat-label>Contact</mat-label>
+                <mat-select [(ngModel)]="model.contactId" name="contactId" (selectionChange)="onContactChange()">
+                  <mat-option value="">-- Select --</mat-option>
+                  <mat-option *ngFor="let contact of contacts" [value]="contact.firstName + ' ' + contact.lastName">
+                    {{ contact.firstName }} {{ contact.lastName }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              
+              <!-- Contact Details (read-only) -->
+              <div class="contact-details" *ngIf="selectedContact">
+                <div class="detail-info">
+                  <mat-icon class="detail-icon">email</mat-icon>
+                  <a [href]="'mailto:' + selectedContact.email" class="detail-link">
+                    {{ selectedContact.email }}
+                  </a>
+                </div>
+                <div class="detail-info" *ngIf="selectedContact.phone">
+                  <mat-icon class="detail-icon">phone</mat-icon>
+                  <span class="detail-text">{{ selectedContact.phone }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comments-section">
+              <mat-form-field appearance="outline">
+                <mat-label>Comments</mat-label>
+                <textarea matInput [(ngModel)]="model.comments" name="comments" rows="4"></textarea>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          Documents <span class="badge" *ngIf="model.attachedFiles">{{ model.attachedFiles.length }}</span>
+        </ng-template>
+        <div class="tab-content">
+          <div class="document-type-selector">
+            <mat-form-field appearance="outline">
+              <mat-label>Document Type</mat-label>
+              <mat-select [(ngModel)]="selectedDocType" name="docType">
+                <mat-option value="Signed Form">Signed Form</mat-option>
+                <mat-option value="Request Message">Request Message</mat-option>
+                <mat-option value="Other">Other</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="drop-zone"
+               [class.dragging]="isDragging"
+               (dragover)="onDragOver($event)"
+               (dragleave)="onDragLeave($event)"
+               (drop)="onDrop($event)">
+            <mat-icon class="upload-icon">cloud_upload</mat-icon>
+            <p>Drag and drop files here</p>
+            <p class="or-text">or</p>
+            <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*,.pdf" style="display: none;">
+            <button type="button" mat-raised-button color="primary" (click)="fileInput.click()" [disabled]="isUploading">
+              {{ isUploading ? 'Uploading...' : 'Browse from Computer' }}
+            </button>
+          </div>
+          <div class="documents-list" *ngIf="model.attachedFiles && model.attachedFiles.length > 0">
+            <table class="documents-table">
+              <thead>
+                <tr>
+                  <th>File Name</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let file of model.attachedFiles; let i = index">
+                  <td>
+                    <a [href]="file.url" target="_blank">{{ file.name }}</a>
+                  </td>
+                  <td>
+                    <mat-form-field appearance="outline" style="width: 140px; margin: 0;">
+                      <mat-select [(ngModel)]="file.type" name="fileType{{i}}" (selectionChange)="onFileTypeChange(i, file.type || 'Other')">
+                        <mat-option value="Signed Form">Signed Form</mat-option>
+                        <mat-option value="Request Message">Request Message</mat-option>
+                        <mat-option value="Other">Other</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </td>
+                  <td>
+                    <button type="button" mat-icon-button color="warn" (click)="removeFile(i)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div *ngIf="!model.attachedFiles || model.attachedFiles.length === 0" class="no-documents">
+            <p>No documents uploaded yet</p>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button type="button" mat-raised-button color="warn" (click)="confirmDelete()" *ngIf="model.id">
+        <mat-icon>delete</mat-icon>
+        Delete
+      </button>
+      <span class="spacer"></span>
+      <button type="button" mat-button (click)="cancel()">Cancel</button>
+      <button type="button" mat-raised-button (click)="save()">Save</button>
+      <button type="button" mat-raised-button color="primary" (click)="saveAndClose()">Save & Close</button>
+    </div>

@@ -1,0 +1,53 @@
+<div class="page-container">
+  <mat-card class="locations-list">
+    <h2>Locations</h2>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" routerLink="/locations/new">
+        <mat-icon>add</mat-icon>
+        Add New Location
+      </button>
+      <button mat-raised-button routerLink="/locations/bulk-upload" class="bulk-upload-btn">
+        <mat-icon>upload_file</mat-icon>
+        Bulk Upload Locations
+      </button>
+      <button mat-icon-button color="primary" (click)="exportToExcel()" matTooltip="Export to Excel">
+        <mat-icon>download</mat-icon>
+      </button>
+    </div>
+    <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z0">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+        <td mat-cell *matCellDef="let location">{{ location.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+        <td mat-cell *matCellDef="let location">{{ location.type }}</td>
+      </ng-container>
+      <ng-container matColumnDef="address">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Address</th>
+        <td mat-cell *matCellDef="let location">{{ location.address }}</td>
+      </ng-container>
+      <ng-container matColumnDef="googleMapsUrl">
+        <th mat-header-cell *matHeaderCellDef>Google Maps</th>
+        <td mat-cell *matCellDef="let location"><a [href]="location.googleMapsUrl" target="_blank">Map</a></td>
+      </ng-container>
+      <ng-container matColumnDef="phone">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Phone</th>
+        <td mat-cell *matCellDef="let location">{{ location.phone || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let location">
+          <button mat-icon-button [routerLink]="['/locations/edit', location.id]" matTooltip="Edit Location" matTooltipPosition="above">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button (click)="deleteLocation(location)" matTooltip="Delete Location" matTooltipPosition="above">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="['name', 'type', 'address', 'googleMapsUrl', 'phone', 'actions']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['name', 'type', 'address', 'googleMapsUrl', 'phone', 'actions']"></tr>
+    </table>
+  </mat-card>
+</div>

@@ -1,0 +1,49 @@
+<div class="page-container">
+  <mat-card class="contacts-list">
+    <h2>Contacts</h2>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" routerLink="/contacts/new">
+        <mat-icon>add</mat-icon>
+        Add New Contact
+      </button>
+      <button mat-raised-button routerLink="/contacts/bulk-upload" class="bulk-upload-btn">
+        <mat-icon>upload_file</mat-icon>
+        Bulk Upload Contacts
+      </button>
+      <button mat-icon-button color="primary" (click)="exportToExcel()" matTooltip="Export to Excel">
+        <mat-icon>download</mat-icon>
+      </button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Title</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let contact of contacts$ | async">
+          <td>{{ contact.firstName }} {{ contact.lastName }}</td>
+          <td>
+            <a [href]="'mailto:' + contact.email" class="email-link">
+              {{ contact.email }}
+            </a>
+          </td>
+          <td>{{ contact.phone || '-' }}</td>
+          <td>{{ contact.title }}</td>
+          <td>
+            <button mat-icon-button [routerLink]="['/contacts/edit', contact.id]" matTooltip="Edit Contact" matTooltipPosition="above">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="deleteContact(contact)" matTooltip="Delete Contact" matTooltipPosition="above">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </mat-card>
+</div>

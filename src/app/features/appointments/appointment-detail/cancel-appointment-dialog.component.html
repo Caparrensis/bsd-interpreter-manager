@@ -1,0 +1,34 @@
+<h2 mat-dialog-title>Cancel Appointment</h2>
+<div mat-dialog-content>
+  <div>
+    <label>Who cancelled?</label>
+    <mat-radio-group [(ngModel)]="cancelledBy">
+      <mat-radio-button value="BSD">BSD</mat-radio-button>
+      <mat-radio-button value="Interpreter">Interpreter</mat-radio-button>
+    </mat-radio-group>
+  </div>
+  <div>
+    Appointment was scheduled for: <b>{{ data.appointment.date | date }} {{ data.appointment.startTime }}</b>
+  </div>
+  <div>
+    Cancellation notice: <b>{{ hoursNotice }}</b> hours before appointment
+  </div>
+  <div *ngIf="cancelledBy === 'BSD' && hoursNotice < 1">
+    <span style="color: orange;">Less than 1 hour notice - typically billable</span>
+  </div>
+  <div>
+    <label>Is this billable?</label>
+    <mat-radio-group [(ngModel)]="isBillable">
+      <mat-radio-button [value]="true">Yes</mat-radio-button>
+      <mat-radio-button [value]="false">No</mat-radio-button>
+    </mat-radio-group>
+  </div>
+  <div>
+    <label>Cancellation notes:</label>
+    <textarea [(ngModel)]="cancellationReason" rows="3" style="width:100%"></textarea>
+  </div>
+</div>
+<div mat-dialog-actions>
+  <button mat-raised-button color="primary" (click)="confirm()">Confirm Cancellation</button>
+  <button mat-button (click)="goBack()">Go Back</button>
+</div>

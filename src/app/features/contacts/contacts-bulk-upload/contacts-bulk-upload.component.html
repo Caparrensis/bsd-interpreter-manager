@@ -1,0 +1,27 @@
+<div class="page-container">
+  <mat-card class="bulk-upload-card">
+    <h2>Bulk Upload Contacts</h2>
+    <p class="instructions">
+      Enter contact data below or paste from Excel. Fields marked with * are required.
+      Email must be in valid format (example@domain.com).
+    </p>
+
+    <div class="table-container">
+      <hot-table
+        [settings]="hotSettings"
+        [data]="dataset">
+      </hot-table>
+    </div>
+
+    <div class="action-buttons">
+      <button mat-button (click)="cancel()">
+        <mat-icon>arrow_back</mat-icon>
+        Cancel
+      </button>
+      <button mat-raised-button color="primary" (click)="validateAndSave()">
+        <mat-icon>check</mat-icon>
+        Validate & Save All
+      </button>
+    </div>
+  </mat-card>
+</div>
