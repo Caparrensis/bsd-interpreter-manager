@@ -1,4 +1,4 @@
-import { Component, OnInit, NgZone, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, NgZone, ChangeDetectorRef, ViewChild, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,9 +8,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTableModule, MatTableDataSource } from '@angular/material/table';
+import { MatSortModule, MatSort } from '@angular/material/sort';
 import { JobTypeService } from '../../../core/services/job-type.service';
 import { JobType } from '../../../core/models/job-type.model';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { ExcelExportService } from '../../../core/services/excel-export.service';
 
 @Component({
   selector: 'app-job-types',
@@ -24,12 +27,17 @@ import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-d
     MatFormFieldModule,
     MatSnackBarModule,
     MatDialogModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatTableModule,
+    MatSortModule
   ],
   templateUrl: './job-types.component.html',
   styleUrls: ['./job-types.component.scss']
 })
-export class JobTypesComponent implements OnInit {
+export class JobTypesComponent implements OnInit, AfterViewInit {
+    @ViewChild(MatSort, { static: false }) sort!: MatSort;
+    displayedColumns: string[] = ['name', 'status', 'actions'];
+    dataSource = new MatTableDataSource<JobType>();
     editingId: string | null = null;
     editingName: string = '';
     startEdit(jobType: JobType): void {
@@ -84,8 +92,27 @@ export class JobTypesComponent implements OnInit {
     private snackBar: MatSnackBar,
     private dialog: MatDialog,
     private ngZone: NgZone,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private excelService: ExcelExportService
   ) {}
+
+  ngAfterViewInit(): void {
+    this.setupSort();
+  }
+
+  private setupSort(): void {
+    if (this.sort) {
+      // Set sortingDataAccessor BEFORE assigning sort
+      this.dataSource.sortingDataAccessor = (item: JobType, property: string) => {
+        switch (property) {
+          case 'name': return item.name.toLowerCase();
+          case 'status': return item.isActive ? 'Active' : 'Inactive';
+          default: return '';
+        }
+      };
+      this.dataSource.sort = this.sort;
+    }
+  }
 
   ngOnInit(): void {
     this.loadJobTypes();
@@ -98,8 +125,11 @@ export class JobTypesComponent implements OnInit {
         console.log('JobTypes loaded:', jobTypes);
         this.ngZone.run(() => {
           this.jobTypes = jobTypes;
+          this.dataSource.data = jobTypes;
           this.isLoading = false;
           this.cdr.detectChanges();
+          // Setup sort after view updates
+          setTimeout(() => this.setupSort(), 0);
         });
       },
       error: (err) => {
@@ -110,6 +140,14 @@ export class JobTypesComponent implements OnInit {
         });
       }
     });
+  }
+
+  exportToExcel(): void {
+    const data = this.jobTypes.map(jt => ({
+      'Job Type': jt.name,
+      'Status': jt.isActive ? 'Active' : 'Inactive'
+    }));
+    this.excelService.exportToExcel(data, 'Job_Types', 'Job Types');
   }
 
   addJobType(): void {

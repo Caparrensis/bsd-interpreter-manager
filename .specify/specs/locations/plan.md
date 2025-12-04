@@ -1,7 +1,7 @@
 # Implementation Plan: Location Management
 
-**Branch**: `[location-management]` | **Date**: November 27, 2025 | **Spec**: ../location-management.md
-**Input**: Feature specification from `/specs/location-management.md`
+**Branch**: `[location-management]` | **Date**: November 27, 2025 | **Spec**: ./spec.md
+**Input**: Feature specification from `./spec.md`
 
 ## Summary
 
@@ -32,13 +32,10 @@ Enable users to manage locations (schools, offices, virtual) with name, type, ad
 ### Documentation (this feature)
 
 ```text
-specs/location-management/
+specs/locations/
+├── spec.md              # Feature specification
 ├── plan.md              # This file
-├── research.md          # Phase 0 output
-├── data-model.md        # Phase 1 output
-├── quickstart.md        # Phase 1 output
-├── contracts/           # Phase 1 output
-└── tasks.md             # Phase 2 output
+├── data-model.md        # Data model (if needed)
 ```
 
 ### Source Code (repository root)
@@ -50,12 +47,6 @@ src/app/features/locations/
   ├── locations-list/
   ├── location-form/
 ```
-
-tests/unit/location.service.spec.ts
-tests/integration/location-management.spec.ts
-```
-
-**Structure Decision**: Single web app, feature modules under `src/app/features/locations/`, core logic in `src/app/core/`
 
 ## Complexity Tracking
 

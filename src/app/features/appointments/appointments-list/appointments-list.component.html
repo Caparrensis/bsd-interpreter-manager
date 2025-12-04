@@ -18,6 +18,13 @@
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline">
+            <mat-label>Location</mat-label>
+            <mat-select [(ngModel)]="upcomingLocationFilter" (selectionChange)="onUpcomingFilterChange()">
+              <mat-option value="all">All Locations</mat-option>
+              <mat-option *ngFor="let location of locations" [value]="location.name">{{ location.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Time/Period</mat-label>
             <mat-select [(ngModel)]="upcomingFilter" (selectionChange)="onUpcomingFilterChange()">
               <mat-option value="thisWeek">This Week</mat-option>
@@ -30,62 +37,82 @@
             <mat-icon>download</mat-icon>
           </button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Day</th>
-              <th>Start Time</th>
-              <th>End Time</th>
-              <th>Location</th>
-              <th>Job Type</th>
-              <th>Contact</th>
-              <th>Language</th>
-              <th>Referral Type</th>
-              <th>Requested Hours</th>
-              <th><mat-icon matTooltip="Documents">description</mat-icon></th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let appointment of upcomingAppointments">
-              <td>{{ appointment.date | date:'MMM d, yyyy' }}</td>
-              <td>{{ appointment.date | date:'EEEE' }}</td>
-              <td>{{ appointment.startTime }}</td>
-              <td>{{ appointment.endTime }}</td>
-              <td>{{ appointment.locationId }}</td>
-              <td>{{ appointment.jobType || '-' }}</td>
-              <td>{{ appointment.contactId }}</td>
-              <td>{{ appointment.language }}</td>
-              <td>{{ appointment.referralType }}</td>
-              <td>{{ appointment.requestedHours }}</td>
-              <td>
-                <span class="badge" *ngIf="appointment.attachedFiles">{{ appointment.attachedFiles.length }}</span>
-              </td>
-              <td [ngClass]="{
+        <table mat-table [dataSource]="upcomingDataSource" matSort #upcomingSort="matSort">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.date | date:'MMM d, yyyy' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="day">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Day</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.date | date:'EEEE' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="startTime">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Start Time</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.startTime }}</td>
+          </ng-container>
+          <ng-container matColumnDef="endTime">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>End Time</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.endTime }}</td>
+          </ng-container>
+          <ng-container matColumnDef="location">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Location</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.locationId }}</td>
+          </ng-container>
+          <ng-container matColumnDef="jobType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Job Type</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.jobType || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="contact">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Contact</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.contactId }}</td>
+          </ng-container>
+          <ng-container matColumnDef="language">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Language</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.language }}</td>
+          </ng-container>
+          <ng-container matColumnDef="referralType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Referral Type</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.referralType }}</td>
+          </ng-container>
+          <ng-container matColumnDef="requestedHours">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Requested Hours</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.requestedHours }}</td>
+          </ng-container>
+          <ng-container matColumnDef="documents">
+            <th mat-header-cell *matHeaderCellDef><mat-icon matTooltip="Documents">description</mat-icon></th>
+            <td mat-cell *matCellDef="let appointment">
+              <span class="badge" *ngIf="appointment.attachedFiles">{{ appointment.attachedFiles.length }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let appointment" [ngClass]="{
                 'status-scheduled': appointment.status === 'Scheduled',
                 'status-completed': appointment.status === 'Completed',
                 'status-cancelled': appointment.status === 'Cancelled by BSD' || appointment.status === 'Cancelled by Interpreter'
               }">
-                {{ appointment.status === 'Completed' ? 'Completed' :
-                   appointment.status === 'Scheduled' ? 'Scheduled' :
-                   appointment.status === 'Cancelled by BSD' ? 'Cancelled by BSD' :
-                   appointment.status === 'Cancelled by Interpreter' ? 'Cancelled by Interpreter' : appointment.status }}
-              </td>
-              <td>
-                <button mat-icon-button [routerLink]="['/appointments/edit', appointment.id]" matTooltip="Edit Appointment">
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button (click)="cancelAppointment(appointment)" matTooltip="Cancel Appointment">
-                  <mat-icon class="icon-cancel">cancel</mat-icon>
-                </button>
-                <button mat-icon-button (click)="completeAppointment(appointment)" matTooltip="Confirm Appointment">
-                  <mat-icon class="icon-confirm">check_circle</mat-icon>
-                </button>
-              </td>
-            </tr>
-          </tbody>
+              {{ appointment.status === 'Completed' ? 'Completed' :
+                 appointment.status === 'Scheduled' ? 'Scheduled' :
+                 appointment.status === 'Cancelled by BSD' ? 'Cancelled by BSD' :
+                 appointment.status === 'Cancelled by Interpreter' ? 'Cancelled by Interpreter' : appointment.status }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let appointment">
+              <button mat-icon-button [routerLink]="['/appointments/edit', appointment.id]" matTooltip="Edit Appointment">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button (click)="cancelAppointment(appointment)" matTooltip="Cancel Appointment">
+                <mat-icon class="icon-cancel">cancel</mat-icon>
+              </button>
+              <button mat-icon-button (click)="completeAppointment(appointment)" matTooltip="Confirm Appointment">
+                <mat-icon class="icon-confirm">check_circle</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['date','day','startTime','endTime','location','jobType','contact','language','referralType','requestedHours','documents','status','actions']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['date','day','startTime','endTime','location','jobType','contact','language','referralType','requestedHours','documents','status','actions'];"></tr>
         </table>
         <p *ngIf="upcomingAppointments.length === 0">No upcoming appointments found.</p>
       </mat-tab>
@@ -102,6 +129,13 @@
             </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline">
+            <mat-label>Location</mat-label>
+            <mat-select [(ngModel)]="pastLocationFilter" (selectionChange)="onPastFilterChange()">
+              <mat-option value="all">All Locations</mat-option>
+              <mat-option *ngFor="let location of locations" [value]="location.name">{{ location.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Time Period</mat-label>
             <mat-select [(ngModel)]="pastTimeFilter" (selectionChange)="onPastFilterChange()">
               <mat-option value="thisMonth">This month</mat-option>
@@ -113,60 +147,84 @@
             <mat-icon>download</mat-icon>
           </button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Day</th>
-              <th>Start Time</th>
-              <th>End Time</th>
-              <th>Location</th>
-              <th>Job Type</th>
-              <th>Contact</th>
-              <th>Language</th>
-              <th>Referral Type</th>
-              <th>Requested Hours</th>
-              <th><mat-icon matTooltip="Documents">description</mat-icon></th>
-              <th>Actual Hours</th>
-              <th>Payment Status</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let appointment of pastAppointments">
-              <td>{{ appointment.date | date:'MMM d, yyyy' }}</td>
-              <td>{{ appointment.date | date:'EEEE' }}</td>
-              <td>{{ appointment.startTime }}</td>
-              <td>{{ appointment.endTime }}</td>
-              <td>{{ appointment.locationId }}</td>
-              <td>{{ appointment.jobType || '-' }}</td>
-              <td>{{ appointment.contactId }}</td>
-              <td>{{ appointment.language }}</td>
-              <td>{{ appointment.referralType }}</td>
-              <td>{{ appointment.requestedHours }}</td>
-              <td>
-                <span class="badge" *ngIf="appointment.attachedFiles">{{ appointment.attachedFiles.length }}</span>
-              </td>
-              <td>{{ appointment.actualHoursWorked || '-' }}</td>
-              <td>{{ appointment.paymentStatus || '-' }}</td>
-              <td [ngClass]="{
+        <table mat-table [dataSource]="pastDataSource" matSort #pastSort="matSort">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.date | date:'MMM d, yyyy' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="day">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Day</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.date | date:'EEEE' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="startTime">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Start Time</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.startTime }}</td>
+          </ng-container>
+          <ng-container matColumnDef="endTime">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>End Time</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.endTime }}</td>
+          </ng-container>
+          <ng-container matColumnDef="location">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Location</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.locationId }}</td>
+          </ng-container>
+          <ng-container matColumnDef="jobType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Job Type</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.jobType || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="contact">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Contact</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.contactId }}</td>
+          </ng-container>
+          <ng-container matColumnDef="language">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Language</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.language }}</td>
+          </ng-container>
+          <ng-container matColumnDef="referralType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Referral Type</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.referralType }}</td>
+          </ng-container>
+          <ng-container matColumnDef="requestedHours">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Requested Hours</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.requestedHours }}</td>
+          </ng-container>
+          <ng-container matColumnDef="documents">
+            <th mat-header-cell *matHeaderCellDef><mat-icon matTooltip="Documents">description</mat-icon></th>
+            <td mat-cell *matCellDef="let appointment">
+              <span class="badge" *ngIf="appointment.attachedFiles">{{ appointment.attachedFiles.length }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actualHours">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Actual Hours</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.actualHoursWorked || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="paymentStatus">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Payment Status</th>
+            <td mat-cell *matCellDef="let appointment">{{ appointment.paymentStatus || '-' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let appointment" [ngClass]="{
                 'status-scheduled': appointment.status === 'Scheduled',
                 'status-completed': appointment.status === 'Completed',
                 'status-cancelled': appointment.status === 'Cancelled by BSD' || appointment.status === 'Cancelled by Interpreter'
               }">
-                {{ appointment.status === 'Completed' ? 'Completed' :
-                   appointment.status === 'Scheduled' ? 'Scheduled' :
-                   appointment.status === 'Cancelled by BSD' ? 'Cancelled by BSD' :
-                   appointment.status === 'Cancelled by Interpreter' ? 'Cancelled by Interpreter' : appointment.status }}
-              </td>
-              <td>
-                <button mat-icon-button [routerLink]="['/appointments/edit', appointment.id]" matTooltip="Edit Appointment">
-                  <mat-icon>edit</mat-icon>
-                </button>
-              </td>
-            </tr>
-          </tbody>
+              {{ appointment.status === 'Completed' ? 'Completed' :
+                 appointment.status === 'Scheduled' ? 'Scheduled' :
+                 appointment.status === 'Cancelled by BSD' ? 'Cancelled by BSD' :
+                 appointment.status === 'Cancelled by Interpreter' ? 'Cancelled by Interpreter' : appointment.status }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let appointment">
+              <button mat-icon-button [routerLink]="['/appointments/edit', appointment.id]" matTooltip="Edit Appointment">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['date','day','startTime','endTime','location','jobType','contact','language','referralType','requestedHours','documents','actualHours','paymentStatus','status','actions']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['date','day','startTime','endTime','location','jobType','contact','language','referralType','requestedHours','documents','actualHours','paymentStatus','status','actions'];"></tr>
         </table>
         <p *ngIf="pastAppointments.length === 0">No past appointments found.</p>
       </mat-tab>

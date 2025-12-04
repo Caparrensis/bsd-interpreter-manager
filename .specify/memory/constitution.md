@@ -25,18 +25,27 @@ Sync Impact Report
 
 ## Project Status
 
-### Completed Features
-- Core CRUD for Locations, Contacts, Appointments (Create, Edit, Delete, List; Firestore persistence)
+**Last Updated**: December 1, 2025  
+**Total Lines of Code**: ~5,000 (2,720 TypeScript, 1,018 HTML, 1,232 CSS/SCSS)
+
+### Completed Features ✅
+- Core CRUD for Locations, Contacts, Appointments, Job Types (Create, Edit, Delete, List; Firestore persistence)
 - Appointments list with columns: Date, Time, Location, Contact, Language, Job Type, Hours, Status
 - Complete Appointment workflow (actual hours, completion timestamp, status update, payment status)
 - Cancel Appointment workflow (Material Dialog, cancellation details, billable status, status update)
+- **Bulk Upload Appointments** (Handsontable spreadsheet interface, paste from Excel, dropdown selections)
+- **File Attachments** (photo upload, Firebase Storage, camera capture on mobile)
+- **Job Types Management** (name, description, isActive filtering)
+- **Dashboard** (home screen with upcoming appointments)
 - Angular 21 standalone components, Angular Material UI, Firebase Firestore, routing
+- Collapsible sidebar navigation with nested menus
 
-### Remaining Features
-- Photo attachments for signed forms
+### Remaining Features 📋
 - Billing reports (monthly summaries)
 - Payment tracking (mark paid, disputes)
-- UI improvements (styling, mobile responsive)
+- Calendar view for appointments
+- Mobile responsive improvements
+- Export to Excel/PDF
 
 ## I. Technology Stack
 
@@ -48,8 +57,15 @@ Sync Impact Report
 ### UI Libraries
 - Angular Material - primary UI component library
 - AG Grid - for complex data tables with sorting/filtering/grouping
-- Handsontable - for spreadsheet-like data entry
+- Handsontable 16.2.0 - for spreadsheet-like data entry
+  - **Important**: Use manual instantiation (`new Handsontable(...)`) instead of Angular `<hot-table>` wrapper for proper mouse event handling
+  - Create instance in `ngAfterViewInit` using `ngZone.runOutsideAngular()`
+  - Destroy instance in `ngOnDestroy` to prevent memory leaks
 - Material Icons for all icons
+
+### Backend & Storage
+- Firebase Firestore - document database for all entities
+- Firebase Storage - file storage for photo attachments
 
 ### Build Tools
 - Angular CLI for all builds and scaffolding

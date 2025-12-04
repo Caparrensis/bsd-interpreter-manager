@@ -2,7 +2,8 @@
 
 **Feature Branch**: `[appointments-management]`  
 **Created**: November 27, 2025  
-**Status**: Draft  
+**Updated**: December 1, 2025  
+**Status**: Implemented ✅  
 **Input**: User description: "Manage appointments with date, time, duration, location, contact, language, referral type, comments, status, cancellation tracking, and completion tracking"
 
 ## User Scenarios & Testing *(mandatory)*
@@ -101,3 +102,22 @@ As a user, I want to mark appointments as completed, enter actual hours worked, 
 - **SC-004**: 100% of appointments have valid required fields and do not overlap.
 - **SC-005**: No appointments are deleted; only cancelled.
 - **SC-006**: Attached files are <10MB and linked to the correct appointment.
+
+## Implementation Details
+
+### Components
+- `src/app/features/appointments/appointments-list/` - List view with filtering
+- `src/app/features/appointments/appointment-form/` - Create/Edit form
+- `src/app/features/appointments/appointment-detail/` - Detail view with actions
+- `src/app/features/appointments/appointments-bulk-upload/` - Bulk entry (see bulk-upload.md)
+- `src/app/features/appointments/file-upload/` - Photo attachments (see file-upload.md)
+
+### Services
+- `src/app/core/services/appointment.service.ts` - CRUD operations
+
+### Models
+- `src/app/core/models/appointment.model.ts` - Appointment interface
+
+### Related Specifications
+- See `bulk-upload.md` for bulk appointment entry via Handsontable
+- See `file-upload.md` for photo attachment functionality

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDeleteDialogComponent } from '../../../shared/confirm-delete-dialog.component';
 import { CommonModule } from '@angular/common';
@@ -12,6 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { ExcelExportService } from '../../../core/services/excel-export.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTableModule, MatTableDataSource } from '@angular/material/table';
+import { MatSortModule, MatSort } from '@angular/material/sort';
 
 @Component({
   selector: 'app-contacts-list',
@@ -22,12 +24,17 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatCardModule,
     MatIconModule,
     MatButtonModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatTableModule,
+    MatSortModule
   ],
   templateUrl: './contacts-list.component.html',
   styleUrls: ['./contacts-list.component.scss']
 })
-export class ContactsListComponent implements OnInit {
+export class ContactsListComponent implements OnInit, AfterViewInit {
+  @ViewChild(MatSort, { static: false }) sort!: MatSort;
+  displayedColumns: string[] = ['name', 'email', 'phone', 'title', 'actions'];
+  dataSource = new MatTableDataSource<Contact>();
   contacts$: Observable<Contact[]>;
   contacts: Contact[] = [];
 
@@ -43,7 +50,30 @@ export class ContactsListComponent implements OnInit {
   ngOnInit(): void {
     this.contactService.getContacts().subscribe(contacts => {
       this.contacts = contacts;
+      this.dataSource.data = contacts;
+      // Setup sort after data loads and view updates
+      setTimeout(() => this.setupSort(), 0);
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.setupSort();
+  }
+
+  private setupSort(): void {
+    if (this.sort) {
+      // Set sortingDataAccessor BEFORE assigning sort
+      this.dataSource.sortingDataAccessor = (item: Contact, property: string) => {
+        switch (property) {
+          case 'name': return `${item.firstName} ${item.lastName}`.toLowerCase();
+          case 'email': return (item.email || '').toLowerCase();
+          case 'phone': return item.phone || '';
+          case 'title': return (item.title || '').toLowerCase();
+          default: return '';
+        }
+      };
+      this.dataSource.sort = this.sort;
+    }
   }
 
   editContact(contact: Contact): void {

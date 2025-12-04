@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:coverage": "ng test --coverage",
+    "test:watch": "ng test --watch",
+    "test:ui": "ng test --ui"
   },
   "prettier": {
     "printWidth": 100,

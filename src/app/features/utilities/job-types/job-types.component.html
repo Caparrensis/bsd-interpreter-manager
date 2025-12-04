@@ -18,6 +18,9 @@
         <mat-icon>add</mat-icon>
         Add
       </button>
+      <button mat-icon-button color="primary" (click)="exportToExcel()" matTooltip="Export to Excel">
+        <mat-icon>download</mat-icon>
+      </button>
     </div>
 
     <!-- Loading State -->
@@ -26,64 +29,62 @@
     </div>
 
     <!-- Job Types List -->
-    <table class="job-types-table" *ngIf="!isLoading">
-      <thead>
-        <tr>
-          <th>Job Type</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let jobType of jobTypes" [class.inactive]="!jobType.isActive">
-          <td>
-            <span *ngIf="editingId !== jobType.id">{{ jobType.name }}</span>
-            <mat-form-field *ngIf="editingId === jobType.id" appearance="outline" class="edit-input">
-              <input matInput [(ngModel)]="editingName" (keyup.enter)="saveEdit(jobType)">
-            </mat-form-field>
-          </td>
-          <td>
-            <span class="status-badge" [class.active]="jobType.isActive" [class.inactive]="!jobType.isActive">
-              {{ jobType.isActive ? 'Active' : 'Inactive' }}
-            </span>
-          </td>
-          <td class="actions-cell">
-            <ng-container *ngIf="editingId !== jobType.id">
-              <button mat-icon-button (click)="startEdit(jobType)" matTooltip="Edit">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button mat-icon-button *ngIf="jobType.isActive" 
-                      (click)="confirmDeactivate(jobType)" 
-                      matTooltip="Deactivate"
-                      color="warn">
-                <mat-icon>visibility_off</mat-icon>
-              </button>
-              <button mat-icon-button *ngIf="!jobType.isActive" 
-                      (click)="reactivate(jobType)" 
-                      matTooltip="Reactivate"
-                      color="primary">
-                <mat-icon>visibility</mat-icon>
-              </button>
-              <button mat-icon-button (click)="confirmDelete(jobType)" 
-                      matTooltip="Delete permanently"
-                      color="warn">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </ng-container>
-            <ng-container *ngIf="editingId === jobType.id">
-              <button mat-icon-button (click)="saveEdit(jobType)" matTooltip="Save" color="primary">
-                <mat-icon>check</mat-icon>
-              </button>
-              <button mat-icon-button (click)="cancelEdit()" matTooltip="Cancel">
-                <mat-icon>close</mat-icon>
-              </button>
-            </ng-container>
-          </td>
-        </tr>
-        <tr *ngIf="jobTypes.length === 0">
-          <td colspan="3" class="no-data">No job types defined yet. Add one above.</td>
-        </tr>
-      </tbody>
+    <table mat-table [dataSource]="dataSource" matSort class="job-types-table" *ngIf="!isLoading">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Job Type</th>
+        <td mat-cell *matCellDef="let jobType">
+          <span *ngIf="editingId !== jobType.id">{{ jobType.name }}</span>
+          <mat-form-field *ngIf="editingId === jobType.id" appearance="outline" class="edit-input">
+            <input matInput [(ngModel)]="editingName" (keyup.enter)="saveEdit(jobType)">
+          </mat-form-field>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+        <td mat-cell *matCellDef="let jobType">
+          <span class="status-badge" [class.active]="jobType.isActive" [class.inactive]="!jobType.isActive">
+            {{ jobType.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let jobType" class="actions-cell">
+          <ng-container *ngIf="editingId !== jobType.id">
+            <button mat-icon-button (click)="startEdit(jobType)" matTooltip="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button *ngIf="jobType.isActive" 
+                    (click)="confirmDeactivate(jobType)" 
+                    matTooltip="Deactivate"
+                    color="warn">
+              <mat-icon>visibility_off</mat-icon>
+            </button>
+            <button mat-icon-button *ngIf="!jobType.isActive" 
+                    (click)="reactivate(jobType)" 
+                    matTooltip="Reactivate"
+                    color="primary">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button (click)="confirmDelete(jobType)" 
+                    matTooltip="Delete permanently"
+                    color="warn">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="editingId === jobType.id">
+            <button mat-icon-button (click)="saveEdit(jobType)" matTooltip="Save" color="primary">
+              <mat-icon>check</mat-icon>
+            </button>
+            <button mat-icon-button (click)="cancelEdit()" matTooltip="Cancel">
+              <mat-icon>close</mat-icon>
+            </button>
+          </ng-container>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.inactive]="!row.isActive"></tr>
     </table>
+    <p *ngIf="!isLoading && jobTypes.length === 0" class="no-data">No job types defined yet. Add one above.</p>
   </div>
 </div>

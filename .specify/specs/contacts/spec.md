@@ -2,7 +2,8 @@
 
 **Feature Branch**: `[contacts-management]`  
 **Created**: November 27, 2025  
-**Status**: Draft  
+**Updated**: December 1, 2025  
+**Status**: Implemented ✅  
 **Input**: User description: "Manage BSD staff contacts with CRUD operations and fields: first name, last name, email, mobile phone, title/role, comments. Contacts are referenced when creating appointments to track who requested each service."
 
 ## User Scenarios & Testing *(mandatory)*

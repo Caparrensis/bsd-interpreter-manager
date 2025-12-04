@@ -23,6 +23,8 @@ import { take } from 'rxjs/operators';
 import { ExcelExportService } from '../../../core/services/excel-export.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
+import { LocationService } from '../../../core/services/location.service';
+import { Location } from '../../../core/models/location.model';
 
 @Component({
   selector: 'app-appointments-list',
@@ -51,15 +53,21 @@ export class AppointmentsListComponent implements AfterViewInit, OnInit {
     'date', 'startTime', 'endTime', 'location', 'contact', 'language', 'referralType', 'requestedHours', 'actualHours', 'paymentStatus', 'status'
   ];
   dataSource = new MatTableDataSource<Appointment>();
-  @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild('upcomingSort') upcomingSort!: MatSort;
+  @ViewChild('pastSort') pastSort!: MatSort;
 
   upcomingFilter: string = 'all';
   upcomingStatusFilter: string = 'all';
+  upcomingLocationFilter: string = 'all';
   pastStatusFilter: string = 'all';
   pastTimeFilter: string = 'all';
+  pastLocationFilter: string = 'all';
   upcomingAppointments: Appointment[] = [];
   pastAppointments: Appointment[] = [];
+  upcomingDataSource = new MatTableDataSource<Appointment>();
+  pastDataSource = new MatTableDataSource<Appointment>();
   appointments$: Observable<Appointment[]>;
+  locations: Location[] = [];
   selectedTabIndex = 0;
 
   constructor(
@@ -67,47 +75,57 @@ export class AppointmentsListComponent implements AfterViewInit, OnInit {
     private router: Router,
     private dialog: MatDialog,
     private excelService: ExcelExportService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private locationService: LocationService
   ) {
     this.appointments$ = this.appointmentService.getAppointments();
     this.appointments$.subscribe(appointments => {
       this.filterAppointments(appointments);
     });
-    this.dataSource.sortingDataAccessor = (item, property) => {
+  }
+
+  ngAfterViewInit() {
+    // Set up sorting for upcoming appointments
+    this.upcomingDataSource.sort = this.upcomingSort;
+    this.upcomingDataSource.sortingDataAccessor = this.getSortingDataAccessor();
+    
+    // Set up sorting for past appointments
+    this.pastDataSource.sort = this.pastSort;
+    this.pastDataSource.sortingDataAccessor = this.getSortingDataAccessor();
+  }
+
+  private getSortingDataAccessor(): (item: Appointment, property: string) => string | number {
+    return (item: Appointment, property: string) => {
       switch (property) {
         case 'date':
+        case 'day':
           return item.date instanceof Date ? item.date.getTime() : new Date(item.date).getTime();
         case 'startTime':
-          return item.startTime;
+          return item.startTime || '';
         case 'endTime':
-          return item.endTime;
+          return item.endTime || '';
         case 'location':
-          return item.locationId;
+          return item.locationId || '';
+        case 'jobType':
+          return item.jobType || '';
         case 'contact':
-          return item.contactId;
+          return item.contactId || '';
         case 'language':
-          return item.language;
+          return item.language || '';
         case 'referralType':
-          return item.referralType;
+          return item.referralType || '';
         case 'requestedHours':
-          return item.requestedHours;
+          return item.requestedHours || 0;
         case 'actualHours':
           return item.actualHoursWorked ?? 0;
         case 'paymentStatus':
           return item.paymentStatus ?? '';
         case 'status':
-          return item.status;
+          return item.status || '';
         default:
           return '';
       }
     };
-    if (this.sort) {
-      this.dataSource.sort = this.sort;
-    }
-  }
-
-  ngAfterViewInit() {
-    this.dataSource.sort = this.sort;
   }
 
   ngOnInit(): void {
@@ -122,6 +140,10 @@ export class AppointmentsListComponent implements AfterViewInit, OnInit {
     this.appointments$.subscribe(appointments => {
       this.filterAppointments(appointments);
     });
+    // Load locations for filter dropdown
+    this.locationService.getLocations().subscribe(locations => {
+      this.locations = locations;
+    });
   }
 
   filterAppointments(appointments: Appointment[]): void {
@@ -132,8 +154,13 @@ export class AppointmentsListComponent implements AfterViewInit, OnInit {
     if (this.upcomingStatusFilter && this.upcomingStatusFilter !== 'all') {
       upcoming = upcoming.filter(a => a.status === this.upcomingStatusFilter);
     }
+    if (this.upcomingLocationFilter && this.upcomingLocationFilter !== 'all') {
+      upcoming = upcoming.filter(a => a.locationId === this.upcomingLocationFilter);
+    }
     this.upcomingAppointments = this.applyUpcomingFilter(upcoming);
     this.pastAppointments = this.applyPastFilters(past);
+    this.upcomingDataSource.data = this.upcomingAppointments;
+    this.pastDataSource.data = this.pastAppointments;
   }
 
   applyUpcomingFilter(appointments: Appointment[]): Appointment[] {
@@ -173,6 +200,9 @@ export class AppointmentsListComponent implements AfterViewInit, OnInit {
     let filtered = appointments;
     if (this.pastStatusFilter !== 'all') {
       filtered = filtered.filter(a => a.status === this.pastStatusFilter);
+    }
+    if (this.pastLocationFilter !== 'all') {
+      filtered = filtered.filter(a => a.locationId === this.pastLocationFilter);
     }
     const today = new Date();
     const thisMonth = today.getMonth();
